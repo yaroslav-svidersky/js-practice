@@ -42,8 +42,6 @@ async function readBody(req) {
 }
 
 async function handleRequest(req, res) {
-  console.log(req.method, req.url);
-
   const url = new URL(req.url, "http://localhost");
   if (req.method === "GET" && url.pathname === "/tasks") {
     const done = url.searchParams.get("done");
@@ -106,6 +104,11 @@ async function handleRequest(req, res) {
 }
 
 const server = createServer(async (req, res) => {
+  const start = performance.now();
+  res.on("finish", () => {
+    const ms = (performance.now() - start).toFixed(1);
+    console.log(req.method, req.url, res.statusCode, `${ms}ms`);
+  });
   try {
     await handleRequest(req, res);
   } catch (err) {
