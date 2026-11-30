@@ -8,6 +8,8 @@ class HttpError extends Error {
   }
 }
 
+const PORT = 3000;
+
 const tasks = [
   { id: 1, title: "Buy bread", done: false },
   { id: 2, title: "Learn HTTP", done: true },
@@ -42,8 +44,6 @@ async function readBody(req) {
 }
 
 async function handleRequest(req, res) {
-  console.log(req.method, req.url);
-
   const url = new URL(req.url, "http://localhost");
   if (req.method === "GET" && url.pathname === "/tasks") {
     const done = url.searchParams.get("done");
@@ -106,6 +106,11 @@ async function handleRequest(req, res) {
 }
 
 const server = createServer(async (req, res) => {
+  const start = performance.now();
+  res.on("finish", () => {
+    const ms = (performance.now() - start).toFixed(1);
+    console.log(req.method, req.url, res.statusCode, `${ms}ms`);
+  });
   try {
     await handleRequest(req, res);
   } catch (err) {
@@ -122,6 +127,15 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(3000, () => {
-  console.log("Listening on http://localhost:3000");
+server.on("error", (err) => {
+  if (err.code === "EADDRINUSE") {
+    console.error(`Port ${PORT} is already in use`);
+    process.exitCode = 1;
+    return;
+  }
+  throw err;
+});
+
+server.listen(PORT, () => {
+  console.log(`Listening on http://localhost:${PORT}`);
 });
