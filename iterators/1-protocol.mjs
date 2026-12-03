@@ -46,3 +46,18 @@ const numbers = range(1, 4);
 console.log("numbers:", numbers);
 console.log([...numbers]);
 console.log([...numbers]);
+
+function toArray(iterable) {
+  const iterator = iterable[Symbol.iterator]();
+  const resArray = [];
+  while (true) {
+    const step = iterator.next();
+    if (step.done) break;
+    resArray.push(step.value);
+  }
+  return resArray;
+}
+
+console.log(toArray(numbers));
+console.log(toArray("hi"));
+console.log(toArray(ageByName));
