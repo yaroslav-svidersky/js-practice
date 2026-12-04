@@ -8,7 +8,7 @@ describe("take", () => {
     assert.deepEqual(result, [10, 20]);
   });
 
-  test("if there are fewer values ​​than count, it returns all of them and finishes", () => {
+  test("if there are fewer values then count, it returns all of them and finishes", () => {
     const result = [...take([10, 20, 30], 4)];
     assert.deepEqual(result, [10, 20, 30]);
   });
@@ -31,7 +31,7 @@ describe("take", () => {
     assert.deepEqual(result, [1, 2, 3]);
   });
 
-  test("takes no more values ​​from the source than are needed", () => {
+  test("takes no more values from the source than are needed", () => {
     let produced = 0;
     function* source() {
       while (true) {
