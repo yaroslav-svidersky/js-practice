@@ -44,4 +44,18 @@ describe("take", () => {
     assert.deepEqual(result, [1, 2]);
     assert.equal(produced, 2);
   });
+
+  test("takes nothing from the source when count is 0", () => {
+    let produced = 0;
+    function* source() {
+      while (true) {
+        produced += 1;
+        yield produced;
+      }
+    }
+
+    const result = [...take(source(), 0)];
+    assert.deepEqual(result, []);
+    assert.equal(produced, 0);
+  });
 });
