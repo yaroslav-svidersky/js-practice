@@ -31,4 +31,18 @@ describe("readBody", () => {
     const stream = Readable.from(brokenChunks());
     await assert.rejects(readBody(stream), { message: "connection lost" });
   });
+
+  test("rejects with 413 when the body is larger than the limit", async () => {
+    const stream = Readable.from([Buffer.from("hel"), Buffer.from("lo")]);
+    await assert.rejects(readBody(stream, 4), {
+      statusCode: 413,
+      message: "body must not exceed 4 bytes",
+    });
+  });
+
+  test("reads a body exactly at the limit", async () => {
+    const stream = Readable.from([Buffer.from("hel"), Buffer.from("lo")]);
+    const body = await readBody(stream, 5);
+    assert.equal(body, "hello");
+  });
 });
