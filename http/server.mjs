@@ -1,14 +1,9 @@
 import { createServer } from "node:http";
-
-class HttpError extends Error {
-  constructor(statusCode, message) {
-    super(message);
-    this.name = "HttpError";
-    this.statusCode = statusCode;
-  }
-}
+import { readBody } from "./read-body.mjs";
+import { HttpError } from "./http-error.mjs";
 
 const PORT = 3000;
+const MAX_BODY_SIZE = 100 * 1024;
 
 const tasks = [
   { id: 1, title: "Buy bread", done: false },
@@ -33,14 +28,6 @@ function parseTaskId(text) {
     throw new HttpError(400, "id must be a positive integer");
   }
   return id;
-}
-
-async function readBody(req) {
-  const chunks = [];
-  for await (const chunk of req) {
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks).toString("utf8");
 }
 
 async function handleRequest(req, res) {
@@ -68,7 +55,7 @@ async function handleRequest(req, res) {
     return;
   }
   if (req.method === "POST" && url.pathname === "/tasks") {
-    const text = await readBody(req);
+    const text = await readBody(req, MAX_BODY_SIZE);
     let data;
     try {
       data = JSON.parse(text);
