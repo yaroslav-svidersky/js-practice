@@ -1,13 +1,6 @@
 import { createServer } from "node:http";
 import { readBody } from "./read-body.mjs";
-
-class HttpError extends Error {
-  constructor(statusCode, message) {
-    super(message);
-    this.name = "HttpError";
-    this.statusCode = statusCode;
-  }
-}
+import { HttpError } from "./http-error.mjs";
 
 const PORT = 3000;
 
