@@ -3,6 +3,7 @@ import { readBody } from "./read-body.mjs";
 import { HttpError } from "./http-error.mjs";
 
 const PORT = 3000;
+const MAX_BODY_SIZE = 100 * 1024;
 
 const tasks = [
   { id: 1, title: "Buy bread", done: false },
@@ -54,7 +55,7 @@ async function handleRequest(req, res) {
     return;
   }
   if (req.method === "POST" && url.pathname === "/tasks") {
-    const text = await readBody(req);
+    const text = await readBody(req, MAX_BODY_SIZE);
     let data;
     try {
       data = JSON.parse(text);
