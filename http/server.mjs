@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { readBody } from "./read-body.mjs";
 
 class HttpError extends Error {
   constructor(statusCode, message) {
@@ -33,14 +34,6 @@ function parseTaskId(text) {
     throw new HttpError(400, "id must be a positive integer");
   }
   return id;
-}
-
-async function readBody(req) {
-  const chunks = [];
-  for await (const chunk of req) {
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks).toString("utf8");
 }
 
 async function handleRequest(req, res) {
