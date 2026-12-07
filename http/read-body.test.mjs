@@ -22,4 +22,13 @@ describe("readBody", () => {
     const body = await readBody(stream);
     assert.equal(body, "привет");
   });
+
+  test("rejects when the stream fails", async () => {
+    async function* brokenChunks() {
+      yield Buffer.from("hel");
+      throw new Error("connection lost");
+    }
+    const stream = Readable.from(brokenChunks());
+    await assert.rejects(readBody(stream), { message: "connection lost" });
+  });
 });
