@@ -20,6 +20,5 @@ source.pipe(slow);
 
 source.on("end", () => {
   report("read end:");
-  slow.end();
 });
 slow.on("finish", () => report("write finish:"));
