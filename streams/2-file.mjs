@@ -32,9 +32,17 @@ if (mode === "stream") {
 }
 
 if (mode === "missing") {
+  const stream = createReadStream("output/nope.tmp");
+  stream.on("data", (chunk) => console.log(chunk.length));
+  stream.on("error", (err) => console.log("cannot read: ", err.code));
+  console.log("after createReadStream");
+}
+
+if (mode === "missing-await") {
   try {
-    const stream = createReadStream("output/nope.tmp");
-    stream.on("data", (chunk) => console.log(chunk.length));
+    for await (const chunk of createReadStream("output/nope.tmp")) {
+      console.log(chunk.length);
+    }
     console.log("after createReadStream");
   } catch (err) {
     console.log("caught", err.code);
