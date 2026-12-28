@@ -1,4 +1,7 @@
 import { createServer } from "node:http";
+import { open } from "node:fs/promises";
+import { pipeline } from "node:stream/promises";
+import { join } from "node:path";
 import { readBody } from "./read-body.mjs";
 import { HttpError } from "./http-error.mjs";
 
@@ -28,6 +31,13 @@ function parseTaskId(text) {
     throw new HttpError(400, "id must be a positive integer");
   }
   return id;
+}
+
+async function sendFile(res, path, contentType) {
+  const file = await open(path);
+  res.setHeader("Content-Type", contentType);
+  const source = file.createReadStream();
+  await pipeline(source, res);
 }
 
 async function handleRequest(req, res) {
@@ -86,6 +96,13 @@ async function handleRequest(req, res) {
   if (parts.length === 3 && parts[1] === "tasks") {
     res.setHeader("Allow", "GET");
     sendText(res, 405, "Method not allowed");
+    return;
+  }
+
+  if (req.method === "GET" && url.pathname === "/") {
+    const path = join(import.meta.dirname, "index.html");
+    const contentType = "text/html; charset=utf-8";
+    await sendFile(res, path, contentType);
     return;
   }
 
