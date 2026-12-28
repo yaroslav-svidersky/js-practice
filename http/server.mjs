@@ -98,6 +98,11 @@ async function handleRequest(req, res) {
     sendText(res, 405, "Method not allowed");
     return;
   }
+  if (url.pathname === "/") {
+    res.setHeader("Allow", "GET");
+    sendText(res, 405, "Method not allowed");
+    return;
+  }
 
   if (req.method === "GET" && url.pathname === "/") {
     const path = join(import.meta.dirname, "index.html");
