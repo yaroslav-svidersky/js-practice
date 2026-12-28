@@ -12,6 +12,13 @@ const server = createServer(async (req, res) => {
     return;
   }
 
+  if (req.url === "/file") {
+    const source = createReadStream("./1-buffer.mjs");
+    source.on("error", (err) => console.log("source error:", err.code));
+    source.pipe(res);
+    return;
+  }
+
   try {
     await pipeline(createReadStream("output/nope.tmp"), res);
   } catch (err) {
